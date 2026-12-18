@@ -243,6 +243,11 @@
 .delivery-header span{letter-spacing:.08em;font-size:.8rem;color:#d0dfcb;font-weight:750}
 .delivery-inner{padding:15px;display:grid;gap:13px}
 .delivery-inner .message h3{margin-bottom:5px;color:#f3d9a1}
+.delivery-gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.delivery-gift{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:8px 4px;min-height:77px;border:1px solid #769481;background:#234b3b;border-radius:8px;color:#fae3ba}
+.delivery-gift span{font-size:1.75rem;line-height:1.25}
+.delivery-gift strong{font-size:.84rem;line-height:1.2}
+@media(min-width:1000px){.delivery-gifts{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .delivery-table{display:grid;gap:6px}
 .delivery-row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;padding:7px;background:#17382e;border:1px solid #547461;border-radius:7px}
 .delivery-row strong{text-align:center;color:#e3c484;font-size:1.04rem}
@@ -291,6 +296,7 @@ const ROUTE_SIDE=4;
 const route=[0,4,8,9,5,6,7,11,15];
 const deliveryCities=["Paris","Nantes","Lille","Strasbourg","Bordeaux","Lyon"];
 const deliveryGifts=["Une calculatrice","Un roman","Une boîte à outils","Un atlas","Un dictionnaire","Un jeu de sciences"];
+const deliveryIcons={"Une calculatrice":"🧮","Un roman":"📖","Une boîte à outils":"🔧","Un atlas":"🗺️","Un dictionnaire":"📚","Un jeu de sciences":"🧪"};
 const citySolution=["Lyon","Lille","Nantes","Bordeaux","Paris","Strasbourg"];
 const giftSolution=["Un dictionnaire","Un jeu de sciences","Un atlas","Une calculatrice","Un roman","Une boîte à outils"];
 const deliveryVerbs=[
@@ -519,19 +525,19 @@ if(typeof document!=="undefined") {
  const tiles=[["🎄","Sapin",3],["🔔","Cloche",8],["🎁","Cadeau",1],["⛄","Bonhomme de neige",9],["🧝","Lutin",5],["🛷","Traîneau",2],["✉️","Message",8],["💻","Fichier",4],["❄️","Neige",4],["🦌","Renne",0],["🎅","Père Noël",7],["🔑","Mot de passe",2],["🔐","Coffre-fort",5],["🧤","Gants",1],["🕯️","Bougie",3],["⭐","Étoile",6]];
  function deliveryCheck(){
  const clues=[
- "Le premier arrêt sera à Lyon. Le dernier arrêt sera à Strasbourg.",
- "Le Père Noël passera à Paris immédiatement avant le dernier arrêt.",
- "Il ira à Bordeaux juste après Nantes.",
- "Le traîneau passera à Lille avant d’arriver à Nantes.",
- "À Nantes, l’enfant recevra un cadeau pour découvrir les pays et les villes du monde.",
- "Le cadeau pour un élève qui adore les maths sera livré juste après le cadeau destiné à un élève passionné de géographie.",
- "L’enfant qui habite à Paris rêve de lire une histoire en français pendant les vacances.",
- "Au dernier arrêt, l’enfant recevra de quoi réparer son vélo.",
- "Le cadeau qui aide à comprendre les mots d’une langue étrangère sera livré juste avant le jeu qui permet de faire des expériences de physique."
+ "Le premier arrêt sera à Lyon et le dernier à Strasbourg.",
+ "Paris sera juste avant Strasbourg.",
+ "Bordeaux sera juste après Nantes.",
+ "Le Père Noël ira à Lille avant d’aller à Nantes.",
+ "À Nantes, l’enfant adore la géographie et veut regarder des cartes du monde.",
+ "Le cadeau pour les maths sera livré juste après l’atlas.",
+ "À Paris, l’enfant veut lire une histoire pendant les vacances.",
+ "Au dernier arrêt, l’enfant veut réparer son vélo.",
+ "Le dictionnaire sera livré juste avant le jeu de sciences."
  ];
- const options=(set,value,placeholder)=>'<option value="">'+placeholder+'</option>'+set.map(v=>'<option value="'+h(v)+'" '+(v===value?'selected':'')+'>'+h(v)+'</option>').join("");
+ const options=(set,value,placeholder)=>'<option value="">'+placeholder+'</option>'+set.map(v=>'<option value="'+h(v)+'" '+(v===value?'selected':'')+'>'+h((deliveryIcons[v]?deliveryIcons[v]+' ':'')+v)+'</option>').join("");
  return instruction("Étape B : rétablissez la tournée des cadeaux.","Le hacker a aussi changé le programme des livraisons. Rétablissez les six arrêts et le cadeau de chaque enfant. Gebruik elke stad en elk cadeau precies één keer. Lees de aanwijzingen eerst samen; combineer ze om alle lege plekken te vullen.")+
- '<div class="delivery-board"><div class="delivery-header"><span>🛷 PÔLE NORD</span><strong>Plan de livraison · Contrôle de sécurité</strong></div><div class="delivery-inner"><div class="message" lang="fr"><h3>Les indices retrouvés</h3><ol class="clues">'+clues.map(v=>'<li>'+h(v)+'</li>').join("")+'</ol></div><div class="callout">un arrêt = een stop · livrer = bezorgen · une tournée = een ronde · de quoi = iets om mee · avant = vóór · après = na</div><div class="delivery-table"><div class="delivery-row delivery-labels"><span>Arrêt</span><span>Ville</span><span>Cadeau</span></div>'+Array.from({length:6},(_,i)=>'<div class="delivery-row"><strong>'+(i+1)+'</strong><select aria-label="Arrêt '+(i+1)+' : ville" data-field="deliveryCities" data-i="'+i+'">'+options(deliveryCities,s.deliveryCities[i],"Ville…")+'</select><select aria-label="Arrêt '+(i+1)+' : cadeau" data-field="deliveryGifts" data-i="'+i+'">'+options(deliveryGifts,s.deliveryGifts[i],"Cadeau…")+'</select></div>').join("")+'</div></div></div>'+
+ '<div class="delivery-board"><div class="delivery-header"><span>🛷 PÔLE NORD</span><strong>Plan de livraison · Contrôle de sécurité</strong></div><div class="delivery-inner"><div class="message" lang="fr"><h3>Les indices retrouvés</h3><ol class="clues">'+clues.map(v=>'<li>'+h(v)+'</li>').join("")+'</ol></div><div class="callout">un arrêt = een stop · juste avant = direct vóór · juste après = direct na · livrer = bezorgen · réparer = repareren</div><div class="delivery-gifts" aria-label="Les cadeaux disponibles">'+deliveryGifts.map(v=>'<div class="delivery-gift"><span aria-hidden="true">'+deliveryIcons[v]+'</span><strong>'+h(v)+'</strong></div>').join("")+'</div><div class="delivery-table"><div class="delivery-row delivery-labels"><span>Arrêt</span><span>Ville</span><span>Cadeau</span></div>'+Array.from({length:6},(_,i)=>'<div class="delivery-row"><strong>'+(i+1)+'</strong><select aria-label="Arrêt '+(i+1)+' : ville" data-field="deliveryCities" data-i="'+i+'">'+options(deliveryCities,s.deliveryCities[i],"Ville…")+'</select><select aria-label="Arrêt '+(i+1)+' : cadeau" data-field="deliveryGifts" data-i="'+i+'">'+options(deliveryGifts,s.deliveryGifts[i],"Cadeau…")+'</select></div>').join("")+'</div></div></div>'+
  instruction("Confirmez le départ : le futur simple.","Maak ook de vier laatste berichten van de lutins af. Vul de juiste futur simple in.")+
  notebook('<div class="log-list">'+deliveryVerbs.map((v,i)=>'<div class="log-row delivery-verb"><span class="time-tag">N° '+(i+1)+'</span><p lang="fr">'+v[0]+' <strong>… ('+v[1]+')</strong> '+v[2]+'</p><input aria-label="'+h(v[0]+' '+v[1])+'" data-field="deliveryVerbs" data-i="'+i+'" value="'+h(s.deliveryVerbs[i])+'" placeholder="Futur simple" autocomplete="off" spellcheck="false"></div>').join("")+'</div>','Derniers messages')+
  '<div class="actions">'+button("Valider la tournée","check","primary")+'</div>';
